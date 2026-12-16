@@ -10,6 +10,18 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      name: 'serve-admin-at-root',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const [pathname, search = ''] = (req.url || '').split('?')
+          if (pathname === '/' || pathname === '/index.html') {
+            req.url = `/admin.html${search ? `?${search}` : ''}`
+          }
+          next()
+        })
+      },
+    },
+    {
       name: 'rename-admin-to-index',
       closeBundle() {
         const distDir = 'dist-admin'
